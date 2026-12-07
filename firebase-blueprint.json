@@ -1,0 +1,350 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Public organizational directory profile for a user without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "profilePhoto": { "type": "string", "maxLength": 1000 },
+        "role": { "type": "string", "enum": ["Super Admin", "Organization Admin", "Manager", "Outgoing Member", "Successor"] },
+        "department": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "role", "createdAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private PII and organization memberships isolated per user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "organizationIds": { "type": "array", "description": "Bounded list of up to 25 organization IDs." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "organizationIds", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Organization workspace entity across Company, College, Technical Club, NGO, Startup, or Government.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "type": { "type": "string", "enum": ["Company", "College", "Technical Club", "NGO", "Startup", "Government Department", "Other"] },
+        "domainCategory": { "type": "string", "enum": ["Education", "Employee", "Social Welfare", "Organizations"] },
+        "description": { "type": "string", "maxLength": 1000 },
+        "logoUrl": { "type": "string", "maxLength": 1000 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminIds": { "type": "array", "description": "Up to 20 administrator UIDs." },
+        "memberIds": { "type": "array", "description": "Up to 50 member UIDs." },
+        "departments": { "type": "array", "description": "Up to 25 department names." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationId", "name", "type", "domainCategory", "ownerId", "adminIds", "memberIds", "createdAt"]
+    },
+    "OrganizationMember": {
+      "title": "OrganizationMember",
+      "description": "Role-based membership record inside an organization.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["Super Admin", "Organization Admin", "Manager", "Outgoing Member", "Successor"] },
+        "department": { "type": "string", "maxLength": 100 },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "role", "joinedAt"]
+    },
+    "Handover": {
+      "title": "Handover",
+      "description": "Core digital handover record linking outgoing member, successor, and manager.",
+      "type": "object",
+      "properties": {
+        "handoverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array", "description": "Bounded list of up to 50 authorized user UIDs." },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "department": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 120 },
+        "domainCategory": { "type": "string", "enum": ["Education", "Employee", "Social Welfare", "Organizations"] },
+        "description": { "type": "string", "maxLength": 4000 },
+        "outgoingUserId": { "type": "string", "maxLength": 128 },
+        "outgoingName": { "type": "string", "maxLength": 120 },
+        "outgoingContact": { "type": "string", "maxLength": 200 },
+        "successorUserId": { "type": "string", "maxLength": 128 },
+        "successorName": { "type": "string", "maxLength": 120 },
+        "successorContact": { "type": "string", "maxLength": 200 },
+        "managerUserId": { "type": "string", "maxLength": 128 },
+        "managerName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["draft", "in_review", "changes_requested", "approved", "archived"] },
+        "completenessScore": { "type": "number" },
+        "readinessScore": { "type": "number" },
+        "riskScore": { "type": "number" },
+        "successorAccepted": { "type": "boolean" },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["handoverId", "organizationId", "ownerId", "authorizedUids", "title", "category", "status", "completenessScore", "readinessScore", "createdAt", "updatedAt"]
+    },
+    "Responsibility": {
+      "title": "Responsibility",
+      "description": "Operational responsibility transferred in a handover.",
+      "type": "object",
+      "properties": {
+        "responsibilityId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handoverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "priority": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "frequency": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Pending", "Reviewed", "Acknowledged", "Active"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["responsibilityId", "handoverId", "organizationId", "ownerId", "authorizedUids", "title", "priority", "frequency", "status", "createdAt"]
+    },
+    "HandoverTask": {
+      "title": "HandoverTask",
+      "description": "Pending or operational task associated with a handover.",
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handoverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "assignedTo": { "type": "string", "maxLength": 120 },
+        "dueDate": { "type": "string", "maxLength": 64 },
+        "priority": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "status": { "type": "string", "enum": ["Not Started", "In Progress", "Blocked", "Completed"] },
+        "dependencies": { "type": "array" },
+        "acknowledgedBySuccessor": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["taskId", "handoverId", "organizationId", "ownerId", "authorizedUids", "title", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "HandoverDocument": {
+      "title": "HandoverDocument",
+      "description": "Uploaded or linked document with verified extracted content.",
+      "type": "object",
+      "properties": {
+        "documentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handoverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "fileType": { "type": "string", "maxLength": 80 },
+        "storagePath": { "type": "string", "maxLength": 500 },
+        "uploadedBy": { "type": "string", "maxLength": 120 },
+        "extractedContent": { "type": "string", "maxLength": 20000 },
+        "verified": { "type": "boolean" },
+        "reviewedBySuccessor": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["documentId", "handoverId", "organizationId", "ownerId", "authorizedUids", "fileName", "fileType", "uploadedBy", "createdAt"]
+    },
+    "TaskDependency": {
+      "title": "TaskDependency",
+      "description": "Directed dependency edge between tasks or milestones.",
+      "type": "object",
+      "properties": {
+        "dependencyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handoverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "sourceTaskId": { "type": "string", "maxLength": 128 },
+        "targetTaskId": { "type": "string", "maxLength": 128 },
+        "relationship": { "type": "string", "maxLength": 160 },
+        "riskLevel": { "type": "string", "enum": ["Low", "Medium", "High"] },
+        "aiExplanation": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dependencyId", "handoverId", "organizationId", "ownerId", "authorizedUids", "sourceTaskId", "targetTaskId", "relationship", "riskLevel", "createdAt"]
+    },
+    "KnowledgeGap": {
+      "title": "KnowledgeGap",
+      "description": "Detected missing information or operational risk gap.",
+      "type": "object",
+      "properties": {
+        "gapId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handoverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "severity": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "assignedOwner": { "type": "string", "maxLength": 120 },
+        "recommendation": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["unresolved", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gapId", "handoverId", "organizationId", "ownerId", "authorizedUids", "title", "severity", "recommendation", "status", "createdAt", "updatedAt"]
+    },
+    "Approval": {
+      "title": "Approval",
+      "description": "Human approval or change-request decision for a handover.",
+      "type": "object",
+      "properties": {
+        "approvalId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handoverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "reviewerId": { "type": "string", "maxLength": 128 },
+        "reviewerName": { "type": "string", "maxLength": 120 },
+        "stage": { "type": "string", "enum": ["submitted", "successor_acknowledged", "manager_approved", "changes_requested", "archived"] },
+        "decision": { "type": "string", "enum": ["Submitted", "Acknowledged", "Approved", "Changes Requested", "Archived"] },
+        "comments": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["approvalId", "handoverId", "organizationId", "ownerId", "authorizedUids", "reviewerId", "decision", "createdAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Source-grounded AI assistant conversation message.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handoverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "language": { "type": "string", "enum": ["en", "kn"] },
+        "question": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "answer": { "type": "string", "maxLength": 8000 },
+        "sourceReferences": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "handoverId", "organizationId", "userId", "authorizedUids", "question", "answer", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable audit trail event for handover continuity.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handoverId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 120 },
+        "authorizedUids": { "type": "array" },
+        "action": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 60 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "organizationId", "userId", "authorizedUids", "action", "timestamp"]
+    },
+    "PracticeResult": {
+      "title": "PracticeResult",
+      "description": "Successor readiness knowledge quiz attempt and score.",
+      "type": "object",
+      "properties": {
+        "resultId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handoverId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorizedUids": { "type": "array" },
+        "score": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "answers": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["resultId", "handoverId", "organizationId", "userId", "authorizedUids", "score", "totalQuestions", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app notification for deadlines, gaps, reviews, and assignments.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handoverId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 600 },
+        "type": { "type": "string", "enum": ["deadline", "gap", "review", "approval", "question", "task"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "organizationId", "userId", "title", "type", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Public directory user profile."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Isolated private PII and org memberships."
+    },
+    "/organizations/{organizationId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Organization workspaces."
+    },
+    "/organizations/{organizationId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/OrganizationMember" },
+      "description": "Organization role assignments."
+    },
+    "/handovers/{handoverId}": {
+      "schema": { "$ref": "#/entities/Handover" },
+      "description": "Digital handover records."
+    },
+    "/responsibilities/{responsibilityId}": {
+      "schema": { "$ref": "#/entities/Responsibility" },
+      "description": "Handover responsibilities."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/HandoverTask" },
+      "description": "Handover tasks and pending activities."
+    },
+    "/documents/{documentId}": {
+      "schema": { "$ref": "#/entities/HandoverDocument" },
+      "description": "Handover documents and verified extractions."
+    },
+    "/dependencies/{dependencyId}": {
+      "schema": { "$ref": "#/entities/TaskDependency" },
+      "description": "Task dependency edges and risk explanations."
+    },
+    "/knowledgeGaps/{gapId}": {
+      "schema": { "$ref": "#/entities/KnowledgeGap" },
+      "description": "Detected knowledge gaps and resolutions."
+    },
+    "/approvals/{approvalId}": {
+      "schema": { "$ref": "#/entities/Approval" },
+      "description": "Human handover approval workflow records."
+    },
+    "/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "AI assistant Q&A history."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Audit trail of handover events."
+    },
+    "/practiceResults/{resultId}": {
+      "schema": { "$ref": "#/entities/PracticeResult" },
+      "description": "Successor readiness quiz results."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "User in-app notifications."
+    }
+  }
+}

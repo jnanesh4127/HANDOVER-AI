@@ -1,0 +1,6 @@
+{
+  "name": "Handover AI",
+  "description": "Universal Digital Handover and Organizational Knowledge Continuity Platform. Never Lose Knowledge. Never Interrupt Progress.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
